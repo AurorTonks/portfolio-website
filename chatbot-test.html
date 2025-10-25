@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatbot Test - Analytical Features</title>
+    <link rel="stylesheet" href="chatbot.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+            background: #f5f5f5;
+        }
+        .test-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        .status {
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .status.success {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            color: #155724;
+        }
+        .status.error {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+            color: #721c24;
+        }
+        .status.info {
+            background: #d1ecf1;
+            border-left: 4px solid #17a2b8;
+            color: #0c5460;
+        }
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+            font-size: 14px;
+        }
+        button:hover {
+            background: #2980b9;
+        }
+        .test-questions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 20px;
+        }
+        pre {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            border-left: 4px solid #3498db;
+        }
+        .version {
+            font-size: 12px;
+            color: #666;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🧪 Chatbot Analytical Features Test</h1>
+        <p>This page tests the enhanced chatbot with analytical intelligence.</p>
+
+        <div class="status info" id="loadStatus">
+            <strong>Loading...</strong> Checking chatbot files...
+        </div>
+
+        <div class="status info" id="versionInfo" style="display:none;">
+            <strong>Chatbot Version:</strong> <span id="chatbotVersion"></span>
+        </div>
+
+        <h3>Test Analytical Questions:</h3>
+        <div class="test-questions">
+            <button onclick="testQuestion('How many certifications does she have?')">Count Certifications</button>
+            <button onclick="testQuestion('How long has she worked?')">Work Duration</button>
+            <button onclick="testQuestion('How many skills?')">Count Skills</button>
+            <button onclick="testQuestion('Technical skills vs AI skills')">Compare Skills</button>
+            <button onclick="testQuestion('List all her projects')">List Projects</button>
+            <button onclick="testQuestion('How many years at JPMorgan?')">JPMorgan Duration</button>
+        </div>
+
+        <h3>Console Output:</h3>
+        <pre id="consoleOutput">Waiting for tests...</pre>
+    </div>
+
+    <!-- Chatbot Scripts -->
+    <script src="chatbot-config.js"></script>
+    <script src="chatbot-memory.js"></script>
+    <script src="chatbot-llm.js"></script>
+    <script src="chatbot.js"></script>
+
+    <script>
+        let outputLog = [];
+
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            outputLog.push(`[${timestamp}] ${message}`);
+            document.getElementById('consoleOutput').textContent = outputLog.join('\n');
+            console.log(message);
+        }
+
+        // Check if chatbot loaded
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                const loadStatusEl = document.getElementById('loadStatus');
+
+                if (typeof PortfolioChatbot !== 'undefined') {
+                    loadStatusEl.className = 'status success';
+                    loadStatusEl.innerHTML = '<strong>✅ Success!</strong> Chatbot class loaded correctly.';
+                    log('✅ PortfolioChatbot class found');
+
+                    // Check for analytical handlers
+                    const chatbot = window.portfolioChatbot;
+                    if (chatbot) {
+                        const hasHandlers =
+                            typeof chatbot.handleCountingQuestion === 'function' &&
+                            typeof chatbot.handleDurationQuestion === 'function' &&
+                            typeof chatbot.handleComparisonQuestion === 'function' &&
+                            typeof chatbot.handleAggregationQuestion === 'function';
+
+                        if (hasHandlers) {
+                            log('✅ All analytical handler functions found');
+                            log('✅ handleCountingQuestion: exists');
+                            log('✅ handleDurationQuestion: exists');
+                            log('✅ handleComparisonQuestion: exists');
+                            log('✅ handleAggregationQuestion: exists');
+                        } else {
+                            log('❌ Some analytical handlers missing');
+                        }
+
+                        // Check intent detection
+                        if (typeof chatbot.detectIntent === 'function') {
+                            log('✅ detectIntent function found');
+
+                            // Test intent detection
+                            const testIntents = {
+                                'How many certifications?': 'counting',
+                                'How long has she worked?': 'duration',
+                                'Compare skills': 'comparison',
+                                'List all projects': 'aggregation'
+                            };
+
+                            Object.entries(testIntents).forEach(([question, expectedIntent]) => {
+                                const detected = chatbot.detectIntent(question);
+                                if (detected === expectedIntent) {
+                                    log(`✅ Intent "${expectedIntent}" detected correctly for: "${question}"`);
+                                } else {
+                                    log(`❌ Intent mismatch for "${question}": expected "${expectedIntent}", got "${detected}"`);
+                                }
+                            });
+                        }
+
+                        // Show version info
+                        document.getElementById('versionInfo').style.display = 'block';
+                        document.getElementById('chatbotVersion').textContent = 'Enhanced with Analytical Intelligence';
+                    }
+                } else {
+                    loadStatusEl.className = 'status error';
+                    loadStatusEl.innerHTML = '<strong>❌ Error!</strong> Chatbot class not found. Check console for errors.';
+                    log('❌ PortfolioChatbot class not found');
+                }
+            }, 1000);
+        });
+
+        function testQuestion(question) {
+            log(`\n--- Testing Question: "${question}" ---`);
+
+            const chatbot = window.portfolioChatbot;
+            if (!chatbot) {
+                log('❌ Chatbot not initialized');
+                return;
+            }
+
+            // Detect intent
+            const intent = chatbot.detectIntent(question);
+            log(`Detected Intent: ${intent}`);
+
+            // Check which handler would be called
+            let handlerName = 'unknown';
+            if (intent === 'counting') handlerName = 'handleCountingQuestion';
+            else if (intent === 'duration') handlerName = 'handleDurationQuestion';
+            else if (intent === 'comparison') handlerName = 'handleComparisonQuestion';
+            else if (intent === 'aggregation') handlerName = 'handleAggregationQuestion';
+
+            log(`Handler to be called: ${handlerName}`);
+            log(`✅ Test complete for: "${question}"`);
+
+            // Simulate the question in the actual chatbot
+            const input = document.getElementById('chatbotInput');
+            if (input) {
+                input.value = question;
+                log('📝 Question set in chatbot input');
+            }
+        }
+
+        // Override console.log to capture errors
+        const originalConsoleError = console.error;
+        console.error = function(...args) {
+            log(`❌ ERROR: ${args.join(' ')}`, 'error');
+            originalConsoleError.apply(console, args);
+        };
+
+        log('Test page loaded. Click buttons to test analytical questions.');
+        log('Open the chatbot (bottom right) to ask questions directly.');
+    </script>
+</body>
+</html>
